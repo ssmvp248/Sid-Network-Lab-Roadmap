@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A structured computer networking roadmap from fundamentals to enterprise networking.">
+    <title>Networking Academy | Learning Roadmap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a class="logo" href="#" aria-label="NetworkLab home">NETWORK<span>LAB.</span></a>
+            <div class="nav-label">COMPUTER NETWORKING ROADMAP</div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <span class="eyebrow">YOUR LEARNING JOURNEY STARTS HERE</span>
+        <h1>Master Computer<br><span>Networking.</span></h1>
+        <p>
+            A structured learning roadmap designed to take you from networking
+            fundamentals to enterprise networking, security, cloud infrastructure,
+            and automation.
+        </p>
+        <div class="hero-stats">
+            <div class="stat"><strong id="stageCount">24</strong><small>Learning Stages</small></div>
+            <div class="stat"><strong id="topicCount">—</strong><small>Learning Topics</small></div>
+            <div class="stat"><strong>3</strong><small>Difficulty Levels</small></div>
+        </div>
+    </section>
+
+    <main>
+        <section class="progress-panel" aria-label="Learning progress">
+            <div class="progress-top">
+                <h2>Your Learning Progress</h2>
+                <span class="progress-number" id="progressText">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Completed stages"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div class="progress-info">
+                <span id="completedText">0 of 24 stages completed</span>
+                <span>Keep learning!</span>
+            </div>
+        </section>
+
+        <section class="section-heading">
+            <h2>Learning Roadmap</h2>
+            <p>Explore each stage and mark it complete as you progress.</p>
+        </section>
+
+        <div class="toolbar">
+            <label class="search-box">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input type="search" id="searchInput" placeholder="Search networking topics..." aria-label="Search networking topics">
+            </label>
+            <div class="filters" aria-label="Filter by difficulty">
+                <button class="filter-btn active" type="button" data-level="all" aria-pressed="true">All</button>
+                <button class="filter-btn" type="button" data-level="beginner" aria-pressed="false">Beginner</button>
+                <button class="filter-btn" type="button" data-level="intermediate" aria-pressed="false">Intermediate</button>
+                <button class="filter-btn" type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+            </div>
+        </div>
+
+        <div class="roadmap" id="roadmap" aria-live="polite"></div>
+
+        <div class="empty" id="emptyState">
+            <h3>No topics found</h3>
+            <p>Try another keyword or select a different filter.</p>
+        </div>
+    </main>
+
+    <footer>
+        <strong>NETWORKLAB.</strong>
+        <p>Learn → Practice → Build → Troubleshoot → Certify → Grow</p>
+        <p>Computer Networking Learning Roadmap</p>
+    </footer>
+</body>
+</html>

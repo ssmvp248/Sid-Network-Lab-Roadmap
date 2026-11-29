@@ -245,7 +245,7 @@ const stages = [
     }
 ];
 
-const STORAGE_KEY = "networklab-progress";
+const STORAGE_KEY = "networklab-topic-progress";
 const roadmap = document.getElementById("roadmap");
 const searchInput = document.getElementById("searchInput");
 const emptyState = document.getElementById("emptyState");
@@ -257,9 +257,12 @@ function loadProgress() {
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         if (!Array.isArray(saved)) return [];
-        return [...new Set(saved)].filter(
-            index => Number.isInteger(index) && index >= 0 && index < stages.length
-        );
+        return [...new Set(saved)].filter(key => {
+            if (typeof key !== "string") return false;
+            const [stageIndex, topicIndex] = key.split("-").map(Number);
+            return Number.isInteger(stageIndex) && Number.isInteger(topicIndex)
+                && stages[stageIndex] && stages[stageIndex].topics[topicIndex] !== undefined;
+        });
     } catch {
         return [];
     }
@@ -274,17 +277,16 @@ function saveProgress() {
 }
 
 function updateProgress() {
-    const total = stages.length;
+    const total = stages.reduce((sum, stage) => sum + stage.topics.length, 0);
     const done = completed.length;
-    const percentage = Math.round((done / total) * 100);
+    const percentage = total ? Math.round((done / total) * 100) : 0;
 
     document.getElementById("progressBar").style.width = `${percentage}%`;
     document.getElementById("progressText").textContent = `${percentage}%`;
     document.getElementById("completedText").textContent =
-        `${done} of ${total} stages completed`;
-    document.getElementById("progressTrack").setAttribute(
-        "aria-valuenow", String(percentage)
-    );
+        `${done} of ${total} topics completed`;
+    document.getElementById("progressTrack").setAttribute("aria-label", "Completed topics");
+    document.getElementById("progressTrack").setAttribute("aria-valuenow", String(percentage));
 }
 
 function renderStages() {
@@ -300,10 +302,12 @@ function renderStages() {
         if (!searchable.includes(search)) return;
 
         visible++;
-        const isDone = completed.includes(index);
+        const stageDone = stage.topics.every((_, topicIndex) =>
+            completed.includes(`${index}-${topicIndex}`)
+        );
 
         const card = document.createElement("article");
-        card.className = `card${isDone ? " completed" : ""}`;
+        card.className = `card${stageDone ? " completed" : ""}`;
 
         const header = document.createElement("div");
         header.className = "card-header";
@@ -322,9 +326,30 @@ function renderStages() {
         title.textContent = stage.title;
 
         const list = document.createElement("ul");
-        stage.topics.forEach(topic => {
+        list.className = "topic-list";
+
+        stage.topics.forEach((topic, topicIndex) => {
+            const key = `${index}-${topicIndex}`;
+            const isDone = completed.includes(key);
             const item = document.createElement("li");
-            item.textContent = topic;
+            item.className = `topic-item${isDone ? " topic-completed" : ""}`;
+
+            const label = document.createElement("label");
+            label.className = "topic-label";
+
+            const name = document.createElement("span");
+            name.className = "topic-name";
+            name.textContent = topic;
+
+            const checkbox = document.createElement("input");
+            checkbox.className = "topic-checkbox";
+            checkbox.type = "checkbox";
+            checkbox.checked = isDone;
+            checkbox.dataset.topicKey = key;
+            checkbox.setAttribute("aria-label", `Mark ${topic} as ${isDone ? "not completed" : "completed"}`);
+
+            label.append(name, checkbox);
+            item.appendChild(label);
             list.appendChild(item);
         });
 
@@ -333,19 +358,16 @@ function renderStages() {
 
         const count = document.createElement("span");
         count.className = "topic-count";
-        count.textContent = `${stage.topics.length} Topics`;
+        const stageCompletedCount = stage.topics.filter((_, topicIndex) =>
+            completed.includes(`${index}-${topicIndex}`)
+        ).length;
+        count.textContent = `${stageCompletedCount} / ${stage.topics.length} topics completed`;
 
-        const button = document.createElement("button");
-        button.className = "complete-btn";
-        button.type = "button";
-        button.dataset.index = String(index);
-        button.textContent = isDone ? "Completed" : "Mark Complete";
-        button.setAttribute(
-            "aria-label",
-            `${isDone ? "Mark incomplete" : "Mark complete"}: ${stage.title}`
-        );
+        const status = document.createElement("span");
+        status.className = "stage-status";
+        status.textContent = stageDone ? "Stage completed ✓" : "In progress";
 
-        footer.append(count, button);
+        footer.append(count, status);
         card.append(header, title, list, footer);
         roadmap.appendChild(card);
     });
@@ -354,16 +376,15 @@ function renderStages() {
     updateProgress();
 }
 
-roadmap.addEventListener("click", event => {
-    const button = event.target.closest(".complete-btn");
-    if (!button) return;
+roadmap.addEventListener("change", event => {
+    const checkbox = event.target.closest(".topic-checkbox");
+    if (!checkbox) return;
 
-    const index = Number(button.dataset.index);
-
-    if (completed.includes(index)) {
-        completed = completed.filter(item => item !== index);
+    const key = checkbox.dataset.topicKey;
+    if (checkbox.checked) {
+        if (!completed.includes(key)) completed.push(key);
     } else {
-        completed.push(index);
+        completed = completed.filter(item => item !== key);
     }
 
     saveProgress();
